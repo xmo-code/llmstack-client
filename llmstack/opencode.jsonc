@@ -1,0 +1,51 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // 默认模型走网关的自动路由（按任务内容选模型）
+  "model": "corp/auto",
+  // 默认主代理：router（总调度）
+  "default_agent": "router",
+
+  "providers": {
+    "corp": {
+      "name": "内网模型网关",
+      "env": ["CORP_API_KEY"],
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:8080/v1",
+        "apiKey": "{env:CORP_API_KEY}"
+      },
+      "models": {
+        "fast":     { "name": "快速模型（路由/闲聊/补全）", "limit": { "context": 32768,  "output": 8192 } },
+        "coder":    { "name": "代码模型（主力编码/审查）", "limit": { "context": 131072, "output": 16384 } },
+        "reasoner": { "name": "推理模型（架构/疑难）",     "limit": { "context": 65536,  "output": 16384 } },
+        "longctx":  { "name": "长上下文（文档理解/RAG）",  "limit": { "context": 262144, "output": 8192 } },
+        "auto":     { "name": "自动路由（按任务选模型）" }
+      }
+    }
+  },
+
+  "mcp": {
+    "servers": {
+      "kb": {
+        "type": "local",
+        "command": ["python3", "/opt/llmstack/mcp/mcp_kb.py", "--index", "/opt/llmstack/kb/kb.db"],
+        "timeout": { "catalog": 30000, "execution": 60000 }
+      },
+      "grep": {
+        "type": "local",
+        "command": ["python3", "/opt/llmstack/mcp/mcp_grep.py", "--root", "/opt/projects"],
+        "timeout": { "catalog": 30000, "execution": 120000 }
+      },
+      "sqlite": {
+        "type": "local",
+        "command": ["python3", "/opt/llmstack/mcp/mcp_sqlite.py", "--dbs", "kb=/opt/llmstack/kb/kb.db"],
+        "timeout": { "catalog": 30000, "execution": 30000 }
+      },
+      "fs": {
+        "type": "local",
+        "command": ["python3", "/opt/llmstack/mcp/mcp_fs.py", "--roots", "/opt/projects"],
+        "timeout": { "catalog": 30000, "execution": 60000 }
+      }
+    }
+  }
+}

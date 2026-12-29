@@ -1,0 +1,6 @@
+{"prompt": "用中文写一段 100 字左右的自我介绍，介绍你是一个代码助手。", "max_tokens": 256}
+{"prompt": "用 Python 写一个快速排序函数，带注释。", "max_tokens": 512}
+{"prompt": "列出 10 个常用的 git 命令并一句话说明用途。", "max_tokens": 512}
+{"prompt": "解释 RESTful API 的设计原则，分点回答。", "max_tokens": 512}
+{"prompt": "写一个 SQL 查询：找出每个部门工资最高的员工。", "max_tokens": 384}
+{"prompt": "总结一下微服务架构的优缺点，300 字左右。", "max_tokens": 512}

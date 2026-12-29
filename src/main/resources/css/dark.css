@@ -1,0 +1,35 @@
+/* LLMStack Client — Dark Theme Tokens */
+.root {
+    -fx-bg-base: #0f172a;
+    -fx-bg-subtle: #1e293b;
+    -fx-bg-hover: #334155;
+    -fx-bg-active: #475569;
+    -fx-bg-disabled: #1e293b;
+
+    -fx-text-primary: #f8fafc;
+    -fx-text-secondary: #e2e8f0;
+    -fx-text-tertiary: #94a3b8;
+    -fx-text-quaternary: #64748b;
+
+    -fx-border-default: #334155;
+    -fx-border-hover: #475569;
+    -fx-border-focus: #818cf8;
+
+    -fx-brand-primary: #6366f1;
+    -fx-brand-primary-hover: #4f46e5;
+    -fx-brand-primary-pressed: #3730a3;
+    -fx-brand-primary-light: #312e81;
+    -fx-brand-success: #22c55e;
+    -fx-brand-warning: #f59e0b;
+    -fx-brand-error: #ef4444;
+
+    -fx-status-running: #22c55e;
+    -fx-status-starting: #f59e0b;
+    -fx-status-stopped: #94a3b8;
+    -fx-status-error: #ef4444;
+
+    -fx-success-soft: #0b3a1f;
+    -fx-warning-soft: #3b2a0a;
+    -fx-error-soft: #3b1212;
+    -fx-warning-text: #fbbf24;
+}

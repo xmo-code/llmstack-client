@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "description": "LLMStack 模型评测题库：tier=quick 进快速模式，standard 模式跑全部；check 为判分规则。",
+  "questions": [
+    {
+      "id": "logic-1",
+      "dimension": "logic",
+      "tier": "quick",
+      "max_tokens": 64,
+      "prompt": "一个笼子里有鸡和兔，共 35 个头、94 只脚。鸡有多少只？只输出最终答案的数字，不要解释。",
+      "check": {"type": "exact", "answers": ["23"]}
+    },
+    {
+      "id": "logic-2",
+      "dimension": "logic",
+      "tier": "quick",
+      "max_tokens": 64,
+      "prompt": "观察数列：3, 7, 15, 31, 63，下一个数是多少？只输出数字。",
+      "check": {"type": "exact", "answers": ["127"]}
+    },
+    {
+      "id": "logic-3",
+      "dimension": "logic",
+      "tier": "standard",
+      "max_tokens": 128,
+      "prompt": "甲说：乙在说谎；乙说：丙在说谎；丙说：甲和乙都在说谎。已知三人中只有一个人说了真话，是谁说了真话？只输出名字（甲/乙/丙）。",
+      "check": {"type": "exact", "answers": ["乙", "B"]}
+    },
+    {
+      "id": "logic-4",
+      "dimension": "logic",
+      "tier": "standard",
+      "max_tokens": 128,
+      "prompt": "所有玫瑰都是花，有些花很快凋谢。以下哪项一定正确？A. 有些玫瑰很快凋谢 B. 所有很快凋谢的都是玫瑰 C. 有些花不是玫瑰 D. 以上都不能必然推出。只输出选项字母。",
+      "check": {"type": "exact", "answers": ["D"]}
+    },
+    {
+      "id": "math-1",
+      "dimension": "math",
+      "tier": "quick",
+      "max_tokens": 64,
+      "prompt": "一件商品原价 200 元，先打八折，再打九折，现价是多少元？只输出数字。",
+      "check": {"type": "exact", "answers": ["144"]}
+    },
+    {
+      "id": "math-2",
+      "dimension": "math",
+      "tier": "quick",
+      "max_tokens": 64,
+      "prompt": "小明从家到学校全程 3.6 公里，步行速度 1.2 米/秒，需要多少分钟？只输出数字。",
+      "check": {"type": "exact", "answers": ["50"]}
+    },
+    {
+      "id": "math-3",
+      "dimension": "math",
+      "tier": "standard",
+      "max_tokens": 64,
+      "prompt": "数列：2, 3, 5, 8, 13, 21, 34，下一个数是多少？只输出数字。",
+      "check": {"type": "exact", "answers": ["55"]}
+    },
+    {
+      "id": "math-4",
+      "dimension": "math",
+      "tier": "standard",
+      "max_tokens": 64,
+      "prompt": "某数的 25% 加 15 等于 40，这个数是多少？只输出数字。",
+      "check": {"type": "exact", "answers": ["100"]}
+    },
+    {
+      "id": "code-1",
+      "dimension": "code",
+      "tier": "quick",
+      "max_tokens": 256,
+      "prompt": "用 Python 写一个函数 add(a, b)，返回两数之和。只输出代码，放在 ```python 代码块中，不要解释。",
+      "check": {
+        "type": "code",
+        "tests": "assert add(2, 3) == 5\nassert add(-1, 1) == 0\n"
+      }
+    },
+    {
+      "id": "code-2",
+      "dimension": "code",
+      "tier": "quick",
+      "max_tokens": 384,
+      "prompt": "用 Python 写一个函数 is_palindrome(s)，判断字符串 s 是否为回文（忽略大小写和非字母数字字符）。只输出代码，放在 ```python 代码块中。",
+      "check": {
+        "type": "code",
+        "tests": "assert is_palindrome(\"A man, a plan, a canal: Panama\") is True\nassert is_palindrome(\"hello\") is False\nassert is_palindrome(\"\") is True\n"
+      }
+    },
+    {
+      "id": "code-3",
+      "dimension": "code",
+      "tier": "standard",
+      "max_tokens": 384,
+      "prompt": "用 Python 写一个函数 fib(n)，返回第 n 个斐波那契数（fib(0)=0，fib(1)=1）。只输出代码，放在 ```python 代码块中。",
+      "check": {
+        "type": "code",
+        "tests": "assert fib(0) == 0\nassert fib(1) == 1\nassert fib(10) == 55\n"
+      }
+    },
+    {
+      "id": "instr-1",
+      "dimension": "instruction",
+      "tier": "quick",
+      "max_tokens": 128,
+      "prompt": "请只输出一个合法的 JSON 对象，不要输出任何其他文字。JSON 必须包含字段 name（字符串，值为 \"llmstack\"）和 count（整数，值为 4）。",
+      "check": {"type": "json", "expect": {"name": "llmstack", "count": 4}}
+    },
+    {
+      "id": "instr-2",
+      "dimension": "instruction",
+      "tier": "quick",
+      "max_tokens": 64,
+      "prompt": "请用不超过 10 个汉字回答：中国的首都是哪里？只输出答案，不要解释。",
+      "check": {"type": "exact", "answers": ["北京"]}
+    },
+    {
+      "id": "instr-3",
+      "dimension": "instruction",
+      "tier": "standard",
+      "max_tokens": 128,
+      "prompt": "请输出一个 JSON 数组，包含 1 到 3 的整数并按顺序排列；只输出 JSON，不要其他文字。",
+      "check": {"type": "json", "equals": [1, 2, 3]}
+    },
+    {
+      "id": "instr-4",
+      "dimension": "instruction",
+      "tier": "standard",
+      "max_tokens": 128,
+      "prompt": "把下面句子改写成被动句，只输出改写后的句子：小明吃掉了苹果。",
+      "check": {"type": "contains", "all": ["苹果", "小明", "被"]}
+    },
+    {
+      "id": "zh-1",
+      "dimension": "chinese",
+      "tier": "quick",
+      "max_tokens": 64,
+      "prompt": "阅读下面文字：尽管最近一周持续降雨，但工程队依然按计划完成了主体施工，只是验收时间延后了两天。问题：工程队是否按计划完成了主体施工？只回答是或否。",
+      "check": {"type": "exact", "answers": ["是", "是的"]}
+    },
+    {
+      "id": "zh-2",
+      "dimension": "chinese",
+      "tier": "standard",
+      "max_tokens": 128,
+      "prompt": "请用一句话概括下面的意思，不超过 30 个字：项目延期的主要原因是需求反复变更，导致返工增多。只输出概括。",
+      "check": {"type": "regex", "pattern": "需求.*(变更|变动)"}
+    },
+    {
+      "id": "zh-3",
+      "dimension": "chinese",
+      "tier": "standard",
+      "max_tokens": 128,
+      "prompt": "\"画蛇添足\"是什么意思？请用不超过 20 个字回答。",
+      "check": {"type": "contains", "any": ["多余", "多此一举"]}
+    },
+    {
+      "id": "longctx-1",
+      "dimension": "longctx",
+      "tier": "quick",
+      "max_tokens": 64,
+      "context_chars": 2500,
+      "needle": "系统校准记录：本次使用的校准码是 A7-XQ-9311，请妥善保存。",
+      "question": "校准码是什么？只输出校准码本身。",
+      "check": {"type": "exact", "answers": ["A7-XQ-9311"]}
+    },
+    {
+      "id": "longctx-2",
+      "dimension": "longctx",
+      "tier": "standard",
+      "max_tokens": 64,
+      "context_chars": 6000,
+      "needle": "最终审计结论段落：本季度引用的批次编号为 B9-KM-2048。",
+      "question": "最终审计结论中引用的批次编号是什么？只输出编号本身。",
+      "check": {"type": "exact", "answers": ["B9-KM-2048"]}
+    }
+  ]
+}

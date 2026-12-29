@@ -1,0 +1,36 @@
+/* LLMStack Client — Light Theme Tokens
+   与设计稿 design/demo.html 的 :root 变量保持一致 */
+.root {
+    -fx-bg-base: #ffffff;
+    -fx-bg-subtle: #f8fafc;
+    -fx-bg-hover: #f1f5f9;
+    -fx-bg-active: #e2e8f0;
+    -fx-bg-disabled: #f1f5f9;
+
+    -fx-text-primary: #0f172a;
+    -fx-text-secondary: #334155;
+    -fx-text-tertiary: #64748b;
+    -fx-text-quaternary: #94a3b8;
+
+    -fx-border-default: #e2e8f0;
+    -fx-border-hover: #cbd5e1;
+    -fx-border-focus: #6366f1;
+
+    -fx-brand-primary: #6366f1;
+    -fx-brand-primary-hover: #4f46e5;
+    -fx-brand-primary-pressed: #4338ca;
+    -fx-brand-primary-light: #eef2ff;
+    -fx-brand-success: #22c55e;
+    -fx-brand-warning: #f59e0b;
+    -fx-brand-error: #ef4444;
+
+    -fx-status-running: #22c55e;
+    -fx-status-starting: #f59e0b;
+    -fx-status-stopped: #94a3b8;
+    -fx-status-error: #ef4444;
+
+    -fx-success-soft: #f0fdf4;
+    -fx-warning-soft: #fffbeb;
+    -fx-error-soft: #fef2f2;
+    -fx-warning-text: #b45309;
+}

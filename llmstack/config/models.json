@@ -1,0 +1,42 @@
+{
+  "listen": {"host": "0.0.0.0", "port": 8080},
+  "api_key": "",
+  "upstreams": {
+    "fast": {
+      "base_urls": ["http://LLM_HOST_1:8000/v1"],
+      "api_key": "sk-FAST",
+      "model": "qwen2.5-turbo"
+    },
+    "coder": {
+      "base_urls": ["http://LLM_HOST_2:8000/v1"],
+      "api_key": "sk-CODER",
+      "model": "deepseek-coder-33b"
+    },
+    "reasoner": {
+      "base_urls": ["http://LLM_HOST_3:8000/v1"],
+      "api_key": "sk-REASONER",
+      "model": "qwen3-r1"
+    },
+    "longctx": {
+      "base_urls": ["http://LLM_HOST_4:8000/v1"],
+      "api_key": "sk-LONG",
+      "model": "glm-4-long"
+    }
+  },
+  "aliases": {
+    "fast": "fast",
+    "coder": "coder",
+    "reasoner": "reasoner",
+    "longctx": "longctx",
+    "auto": "auto"
+  },
+  "rules": [
+    {"alias": "reasoner", "patterns": ["架构", "设计", "方案", "疑难", "算法优化", "为什么", "原理"]},
+    {"alias": "coder", "patterns": ["代码", "函数", "实现", "bug", "修复", "重构", "python", "java", "go", "rust", "sql", "接口"]},
+    {"alias": "longctx", "patterns": ["文档", "总结", "知识库", "报告", "长文", "阅读", "解释这份"]},
+    {"alias": "fast", "patterns": []}
+  ],
+  "default_alias": "fast",
+  "timeouts": {"connect": 5, "read": 600},
+  "stats_db": "stats.db"
+}
