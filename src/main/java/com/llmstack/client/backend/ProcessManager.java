@@ -28,7 +28,7 @@ import java.util.concurrent.TimeUnit;
  * 纯 Java（不依赖 JavaFX），状态变化通过 Runnable 监听通知调用方。
  */
 public class ProcessManager {
-    public enum Status { STOPPED, STARTING, RUNNING, ERROR }
+    public enum Status { STOPPED, STARTING, RUNNING, STOPPING, ERROR }
 
     public enum Kind { GATEWAY, MOCK }
 
@@ -157,30 +157,32 @@ public class ProcessManager {
         if (s == null) {
             return;
         }
-        if (s.status == Status.RUNNING || s.status == Status.STARTING) {
-            return;
-        }
-        if (pythonExe == null) {
-            s.status = Status.ERROR;
-            s.detail = "未找到 Python 解释器";
-            fire();
-            return;
-        }
-        try {
-            List<String> cmd = buildCommand(s);
-            ProcessBuilder pb = new ProcessBuilder(cmd);
-            pb.directory(workDir.toFile());
-            pb.redirectErrorStream(true);
-            Path log = workDir.resolve("logs").resolve(s.id + ".log");
-            Files.createDirectories(log.getParent());
-            pb.redirectOutput(ProcessBuilder.Redirect.appendTo(log.toFile()));
-            Map<String, String> env = pb.environment();
-            env.put("PYTHONIOENCODING", "utf-8");
-            env.put("PYTHONUTF8", "1");
-            env.put("PYTHONUNBUFFERED", "1");
+        // 整个启动临界区加锁：连点 / startAll 与单点并发不会拉起两个进程
+        synchronized (this) {
+            if (s.status == Status.RUNNING || s.status == Status.STARTING
+                    || s.status == Status.STOPPING) {
+                return;
+            }
+            if (pythonExe == null) {
+                s.status = Status.ERROR;
+                s.detail = "未找到 Python 解释器";
+                fire();
+                return;
+            }
+            try {
+                List<String> cmd = buildCommand(s);
+                ProcessBuilder pb = new ProcessBuilder(cmd);
+                pb.directory(workDir.toFile());
+                pb.redirectErrorStream(true);
+                Path log = workDir.resolve("logs").resolve(s.id + ".log");
+                Files.createDirectories(log.getParent());
+                pb.redirectOutput(ProcessBuilder.Redirect.appendTo(log.toFile()));
+                Map<String, String> env = pb.environment();
+                env.put("PYTHONIOENCODING", "utf-8");
+                env.put("PYTHONUTF8", "1");
+                env.put("PYTHONUNBUFFERED", "1");
 
-            Process p = pb.start();
-            synchronized (this) {
+                Process p = pb.start();
                 s.process = p;
                 s.pid = p.pid();
                 s.status = Status.STARTING;
@@ -188,32 +190,33 @@ public class ProcessManager {
                 s.healthy = false;
                 s.stopping = false;
                 s.startedAt = System.currentTimeMillis();
-            }
 
-            p.onExit().thenAccept(proc -> {
-                synchronized (this) {
-                    if (s.process != proc) {
-                        return;
+                p.onExit().thenAccept(proc -> {
+                    synchronized (this) {
+                        if (s.process != proc) {
+                            return;
+                        }
+                        s.process = null;
+                        s.pid = -1;
+                        s.healthy = false;
+                        if (!s.stopping) {
+                            s.status = Status.ERROR;
+                            s.detail = "进程退出 code=" + proc.exitValue();
+                        } else {
+                            s.status = Status.STOPPED;
+                            s.detail = "";
+                        }
+                        s.stopping = false;
                     }
-                    s.process = null;
-                    s.pid = -1;
-                    s.healthy = false;
-                    if (!s.stopping) {
-                        s.status = Status.ERROR;
-                        s.detail = "进程退出 code=" + proc.exitValue();
-                    } else {
-                        s.status = Status.STOPPED;
-                        s.detail = "";
-                    }
-                }
+                    fire();
+                });
+
                 fire();
-            });
-
-            fire();
-        } catch (Exception e) {
-            s.status = Status.ERROR;
-            s.detail = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
-            fire();
+            } catch (Exception e) {
+                s.status = Status.ERROR;
+                s.detail = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+                fire();
+            }
         }
     }
 
@@ -222,18 +225,26 @@ public class ProcessManager {
         if (s == null) {
             return;
         }
-        Process p = s.process;
+        Process p;
         synchronized (this) {
+            p = s.process;
+            if (p == null || !p.isAlive()) {
+                s.process = null;
+                s.stopping = false;
+                s.status = Status.STOPPED;
+                s.pid = -1;
+                s.healthy = false;
+                s.detail = "";
+                fire();
+                return;
+            }
+            // STOPPING：进程真正退出前禁止 start，避免撞端口；退出回调切到 STOPPED
             s.stopping = true;
-            s.status = Status.STOPPED;
-            s.pid = -1;
+            s.status = Status.STOPPING;
             s.healthy = false;
             s.detail = "";
         }
         fire();
-        if (p == null) {
-            return;
-        }
         p.destroy();
         Thread.ofVirtual().name("proc-stop-" + id).start(() -> {
             try {

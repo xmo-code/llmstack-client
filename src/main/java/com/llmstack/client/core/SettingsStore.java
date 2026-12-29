@@ -20,7 +20,10 @@ public class SettingsStore {
     public ClientSettings load() {
         try {
             if (Files.exists(file)) {
-                return Json.MAPPER.readValue(file.toFile(), ClientSettings.class);
+                ClientSettings s = Json.MAPPER.readValue(file.toFile(), ClientSettings.class);
+                if (s != null) {
+                    return s;
+                }
             }
         } catch (Exception ignored) {
             // 配置损坏时回落到默认值

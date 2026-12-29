@@ -967,3 +967,49 @@
     -fx-font-size: 11px;
     -fx-text-fill: -fx-text-secondary;
 }
+
+/* ---- 工作台 / 实时路由（浅色） ---- */
+.model-chip {
+    -fx-background-color: -fx-brand-primary-light;
+    -fx-background-radius: 99;
+    -fx-padding: 5 12 5 12;
+    -fx-text-fill: -fx-brand-primary-pressed;
+    -fx-font-size: 12px;
+}
+.route-card {
+    -fx-background-color: -fx-bg-subtle;
+    -fx-border-color: -fx-border-default;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-padding: 12 14 12 14;
+}
+.route-card.active {
+    -fx-border-color: -fx-brand-success;
+    -fx-border-width: 2;
+    -fx-background-color: -fx-success-soft;
+    -fx-effect: dropshadow(gaussian, rgba(34,197,94,0.35), 14, 0.2, 0, 3);
+}
+.route-src {
+    -fx-background-color: linear-gradient(to bottom right, #2563eb, #7c3aed);
+    -fx-border-color: transparent;
+}
+.route-src .label { -fx-text-fill: white; }
+.route-router {
+    -fx-border-color: -fx-brand-primary;
+    -fx-border-width: 2;
+}
+.route-model { -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: -fx-text-primary; }
+.route-arrow { -fx-text-fill: -fx-brand-primary; -fx-font-size: 16px; }
+.route-entry {
+    -fx-border-color: transparent transparent transparent -fx-brand-primary;
+    -fx-border-width: 0 0 0 3;
+    -fx-padding: 4 0 4 10;
+}
+.route-entry-running {
+    -fx-border-color: transparent transparent transparent -fx-brand-success;
+    -fx-border-width: 0 0 0 3;
+    -fx-padding: 4 0 4 10;
+    -fx-background-color: -fx-success-soft;
+    -fx-background-radius: 8;
+}
+.route-entry-head { -fx-font-weight: bold; -fx-font-size: 12.5px; -fx-text-fill: -fx-text-primary; }

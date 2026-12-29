@@ -8,7 +8,9 @@ import com.llmstack.client.ui.pages.DashboardPage;
 import com.llmstack.client.ui.pages.EvalPage;
 import com.llmstack.client.ui.pages.KnowledgePage;
 import com.llmstack.client.ui.pages.SettingsPage;
+import com.llmstack.client.ui.pages.HomePage;
 import com.llmstack.client.ui.pages.ModelsPage;
+import com.llmstack.client.ui.pages.RoutePage;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -60,6 +62,8 @@ public class MainWindow {
 
     private Scene scene;
 
+    private HomePage homePage;
+    private RoutePage routePage;
     private DashboardPage dashboardPage;
     private ModelsPage modelsPage;
     private KnowledgePage knowledgePage;
@@ -88,7 +92,7 @@ public class MainWindow {
 
         root.getChildren().addAll(app, overlay);
 
-        showPage("dashboard");
+        showPage("home");
 
         ctx.processManager.addListener(() -> Platform.runLater(() -> {
             refreshStatusbar();
@@ -178,11 +182,11 @@ public class MainWindow {
         tabbar.setAlignment(Pos.CENTER_LEFT);
         tabbar.setSpacing(4);
 
-        addTab("dashboard", "仪表盘", "dashboard");
-        addTab("models", "模型管理", "cpu");
-        addTab("knowledge", "知识库", "book");
+        addTab("home", "工作台", "dashboard");
+        addTab("route", "实时路由", "cpu");
         addTab("eval", "模型评测", "flask");
-        addTab("chat", "聊天", "chat");
+        addTab("knowledge", "知识库", "book");
+        addTab("chat", "聊天测试", "chat");
         addTab("settings", "设置", "settings");
     }
 
@@ -200,6 +204,8 @@ public class MainWindow {
     // ------------------------------------------------------------------ 页面
 
     private void buildPages() {
+        homePage = new HomePage(this);
+        routePage = new RoutePage(this);
         dashboardPage = new DashboardPage(this);
         modelsPage = new ModelsPage(this);
         knowledgePage = new KnowledgePage(this);
@@ -207,6 +213,8 @@ public class MainWindow {
         chatPage = new ChatPage(this);
         settingsPage = new SettingsPage(this);
 
+        addPage("home", homePage);
+        addPage("route", routePage);
         addPage("dashboard", dashboardPage);
         addPage("models", modelsPage);
         addPage("knowledge", knowledgePage);
@@ -235,6 +243,8 @@ public class MainWindow {
             }
         });
         switch (id) {
+            case "home" -> homePage.onShown();
+            case "route" -> routePage.onShown();
             case "dashboard" -> dashboardPage.refreshAll();
             case "knowledge" -> knowledgePage.refreshStats();
             case "eval" -> evalPage.onShown();
@@ -294,6 +304,7 @@ public class MainWindow {
             case STOPPED -> "已停止";
             case STARTING -> "启动中";
             case RUNNING -> "运行中";
+            case STOPPING -> "停止中";
             case ERROR -> "异常";
         };
     }

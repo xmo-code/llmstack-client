@@ -219,7 +219,7 @@ public final class AppContext {
         if (!Files.exists(seedFile)) {
             // 没有种子时写一个最小可用默认配置
             ObjectNode root = Json.MAPPER.createObjectNode();
-            root.putObject("listen").put("host", "0.0.0.0").put("port", 8080);
+            root.putObject("listen").put("host", "127.0.0.1").put("port", 8080);
             root.put("api_key", "");
             ObjectNode ups = root.putObject("upstreams");
             for (var e : MOCK_MODELS.entrySet()) {
@@ -249,6 +249,10 @@ public final class AppContext {
             throw new IOException("默认 models.json 格式异常");
         }
 
+        // 种子配置默认只绑本机，避免空 api_key 时内网裸奔
+        if (root.get("listen") instanceof ObjectNode listen) {
+            listen.put("host", "127.0.0.1");
+        }
         JsonNode upsNode = root.get("upstreams");
         if (upsNode instanceof ObjectNode ups) {
             for (var e : MOCK_MODELS.entrySet()) {

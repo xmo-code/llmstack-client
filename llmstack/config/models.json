@@ -1,5 +1,5 @@
 {
-  "listen": {"host": "0.0.0.0", "port": 8080},
+  "listen": {"host": "127.0.0.1", "port": 8080},
   "api_key": "",
   "upstreams": {
     "fast": {
@@ -36,6 +36,7 @@
     {"alias": "longctx", "patterns": ["文档", "总结", "知识库", "报告", "长文", "阅读", "解释这份"]},
     {"alias": "fast", "patterns": []}
   ],
+  "routing": {"longctx_tokens": 24000, "tool_alias": "coder", "longctx_alias": "longctx"},
   "default_alias": "fast",
   "timeouts": {"connect": 5, "read": 600},
   "stats_db": "stats.db"
