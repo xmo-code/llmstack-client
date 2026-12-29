@@ -48,6 +48,8 @@ public class ProcessManager {
 
         volatile Process process;
         volatile boolean stopping = false;
+        // 停止原因（如健康检查超时）：退出回调优先保留它，不被"进程退出 code="覆盖
+        volatile String stopReason = "";
 
         Service(String id, String name, Kind kind, String model, double latency, double speed, int port) {
             this.id = id;
@@ -189,6 +191,7 @@ public class ProcessManager {
                 s.detail = "";
                 s.healthy = false;
                 s.stopping = false;
+                s.stopReason = "";
                 s.startedAt = System.currentTimeMillis();
 
                 p.onExit().thenAccept(proc -> {
@@ -199,7 +202,11 @@ public class ProcessManager {
                         s.process = null;
                         s.pid = -1;
                         s.healthy = false;
-                        if (!s.stopping) {
+                        if (!s.stopReason.isEmpty()) {
+                            // 健康检查超时等主动销毁：保留原因，不被退出码覆盖
+                            s.status = Status.ERROR;
+                            s.detail = s.stopReason;
+                        } else if (!s.stopping) {
                             s.status = Status.ERROR;
                             s.detail = "进程退出 code=" + proc.exitValue();
                         } else {
@@ -207,6 +214,7 @@ public class ProcessManager {
                             s.detail = "";
                         }
                         s.stopping = false;
+                        s.stopReason = "";
                     }
                     fire();
                 });
@@ -240,6 +248,7 @@ public class ProcessManager {
             }
             // STOPPING：进程真正退出前禁止 start，避免撞端口；退出回调切到 STOPPED
             s.stopping = true;
+            s.stopReason = "";
             s.status = Status.STOPPING;
             s.healthy = false;
             s.detail = "";
@@ -322,6 +331,8 @@ public class ProcessManager {
                     if (s.status == Status.STARTING && s.process == p) {
                         s.status = Status.ERROR;
                         s.detail = "健康检查超时";
+                        // 销毁前先记停止原因，退出回调保留这个提示
+                        s.stopReason = "健康检查超时";
                         s.healthy = false;
                     } else {
                         continue;

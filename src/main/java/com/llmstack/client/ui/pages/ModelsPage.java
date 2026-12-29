@@ -319,6 +319,38 @@ public class ModelsPage extends ScrollPane {
         renderRules();
     }
 
+    /**
+     * 校验路由配置能否解析：别名目标必须是已存在的上游；
+     * 规则别名、默认别名必须是已存在的别名或上游名。
+     * 返回 null 表示有效，否则返回第一条错误说明。
+     */
+    private static String validateRoutes(Map<String, ModelsConfig.Upstream> ups,
+                                         Map<String, String> aliases,
+                                         List<ModelsConfig.RouteRule> rules,
+                                         String defaultAlias) {
+        if (ups.isEmpty()) {
+            return "至少保留一个上游";
+        }
+        for (Map.Entry<String, String> e : aliases.entrySet()) {
+            if (e.getValue() == null || e.getValue().isBlank()) {
+                return "别名「" + e.getKey() + "」没有填目标上游";
+            }
+            if (!ups.containsKey(e.getValue())) {
+                return "别名「" + e.getKey() + "」指向不存在的上游「" + e.getValue() + "」";
+            }
+        }
+        for (ModelsConfig.RouteRule r : rules) {
+            if (!aliases.containsKey(r.alias) && !ups.containsKey(r.alias)) {
+                return "规则别名「" + r.alias + "」不存在（不是已定义的别名或上游）";
+            }
+        }
+        if (defaultAlias == null || defaultAlias.isBlank()
+                || (!aliases.containsKey(defaultAlias) && !ups.containsKey(defaultAlias))) {
+            return "默认别名「" + defaultAlias + "」不存在（不是已定义的别名或上游）";
+        }
+        return null;
+    }
+
     private void saveToConfig() {
         ModelsConfig c = win.ctx.configManager.get();
 
@@ -338,8 +370,6 @@ public class ModelsPage extends ScrollPane {
             u.model = r.model == null ? "" : r.model.trim();
             newUps.put(r.name.trim(), u);
         }
-        c.upstreams.clear();
-        c.upstreams.putAll(newUps);
 
         Map<String, String> newAliases = new LinkedHashMap<>();
         for (AliasRow r : aliases) {
@@ -348,8 +378,6 @@ public class ModelsPage extends ScrollPane {
             }
             newAliases.put(r.alias.trim(), r.target == null ? "" : r.target.trim());
         }
-        c.aliases.clear();
-        c.aliases.putAll(newAliases);
 
         List<ModelsConfig.RouteRule> newRules = new ArrayList<>();
         for (RuleRow r : rules) {
@@ -366,6 +394,19 @@ public class ModelsPage extends ScrollPane {
             }
             newRules.add(rr);
         }
+
+        // 保存前校验：别名目标、规则别名、默认别名都必须能解析到有效上游，
+        // 否则网关请求会 502；校验不过不改内存配置、不落盘
+        String invalid = validateRoutes(newUps, newAliases, newRules, c.default_alias);
+        if (invalid != null) {
+            win.toast("配置无效，未保存：" + invalid, ToastHost.Kind.ERROR);
+            return;
+        }
+
+        c.upstreams.clear();
+        c.upstreams.putAll(newUps);
+        c.aliases.clear();
+        c.aliases.putAll(newAliases);
         c.rules.clear();
         c.rules.addAll(newRules);
 

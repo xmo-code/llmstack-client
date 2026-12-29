@@ -142,11 +142,12 @@ class Stats:
         conn = sqlite3.connect(self.db_path)
         rows = conn.execute(
             "SELECT model, COUNT(*), AVG(ttft_ms), AVG(total_ms), "
-            "SUM(prompt_tokens), SUM(completion_tokens), SUM(error!='') "
+            "SUM(prompt_tokens), SUM(completion_tokens), SUM(error!=''), "
+            "SUM(total_ms) "
             "FROM req GROUP BY model"
         ).fetchall()
         out = {}
-        for model, n, ttft, total, pt, ct, errs in rows:
+        for model, n, ttft, total, pt, ct, errs, total_sum in rows:
             ttfts = [r[0] for r in conn.execute(
                 "SELECT ttft_ms FROM req WHERE model=? AND ttft_ms IS NOT NULL", (model,))]
             ttfts.sort()
@@ -156,7 +157,8 @@ class Stats:
                     return None
                 i = min(len(xs) - 1, int(len(xs) * p))
                 return round(xs[i], 1)
-            tok_s = round(ct / (total / 1000), 1) if total else None
+            # 累计 tokens 除以累计耗时，不能除平均耗时（会按请求数倍虚高）
+            tok_s = round(ct / (total_sum / 1000), 1) if total_sum and ct else None
             out[model] = {
                 "n": n, "ttft_avg_ms": round(ttft, 1) if ttft else None,
                 "ttft_p50_ms": pct(ttfts, 0.5), "ttft_p95_ms": pct(ttfts, 0.95),
@@ -222,14 +224,29 @@ def pick_alias(cfg, body):
     return cfg.default_alias, "未命中规则，走默认 " + cfg.default_alias
 
 
+class ConfigError(Exception):
+    """配置无效（别名/默认上游不存在等），调用方应回 502 而不是断连。"""
+
+
 def resolve_route(cfg, alias):
-    """返回 (upstream_name, upstream_model)。"""
+    """返回 (upstream_name, upstream_model)；配置无效抛 ConfigError。
+
+    别名指向不存在的上游、或默认别名也解析不到上游时，不抛 KeyError
+    崩请求，而是抛 ConfigError，由 _chat 回明确的 502 配置错误。
+    """
     if alias in cfg.upstreams:
-        return alias, cfg.upstreams[alias]["model"]
+        return alias, (cfg.upstreams[alias] or {}).get("model") or ""
     target = cfg.aliases.get(alias)
     if target in cfg.upstreams:
-        return target, cfg.upstreams[target]["model"]
-    return cfg.default_alias, cfg.upstreams[cfg.default_alias]["model"]
+        return target, (cfg.upstreams[target] or {}).get("model") or ""
+    # 别名无效时尝试默认别名兜底（默认别名可以是别名名，也可以直接是上游名）
+    default_target = cfg.aliases.get(cfg.default_alias, cfg.default_alias)
+    if default_target in cfg.upstreams:
+        return default_target, (cfg.upstreams[default_target] or {}).get("model") or ""
+    raise ConfigError(
+        "路由配置无效：别名「%s」和默认别名「%s」都找不到有效上游，"
+        "请检查 models.json 的 aliases / default_alias / upstreams"
+        % (alias, cfg.default_alias))
 
 
 # ---------------------------------------------------------------- 上游调用
@@ -387,7 +404,21 @@ class Handler(BaseHTTPRequestHandler):
 
     def _chat(self, body):
         alias, reason = pick_alias(self.cfg, body)
-        upstream_name, upstream_model = resolve_route(self.cfg, alias)
+        try:
+            upstream_name, upstream_model = resolve_route(self.cfg, alias)
+        except ConfigError as e:
+            # 配置无效：回明确的 502，不抛异常断连；同时记统计和事件方便排查
+            error = "配置错误: %s" % e
+            self.stats.record(alias, "", None, 0, count_prompt_tokens(body), 0, 502, error)
+            self.bus.publish({
+                "type": "done", "ts": time.time(),
+                "summary": message_text(body).replace("\n", " ").strip()[:60],
+                "reason": reason, "alias": alias, "model": "", "upstream": "",
+                "prompt_tokens": count_prompt_tokens(body), "completion_tokens": 0,
+                "ttft_ms": None, "total_ms": 0, "tok_s": None,
+                "status": 502, "error": error,
+            })
+            return self._json(502, {"error": {"message": error, "type": "config_error"}})
         stream = bool(body.get("stream", False))
         pt = count_prompt_tokens(body)
         summary = message_text(body).replace("\n", " ").strip()[:60]
